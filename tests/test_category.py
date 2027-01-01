@@ -55,6 +55,18 @@ def test_category_init(category: Category, product1: Product, product2: Product)
     assert not hasattr(category, "__products")
 
 
+def test_category_str(category: Category) -> None:
+    """Проверяет строковое представление категории с общим количеством товаров."""
+    assert str(category) == "Смартфоны, количество продуктов: 13 шт."
+
+
+def test_category_str_empty() -> None:
+    """Проверяет строковое представление пустой категории."""
+    category = Category("Аксессуары", "Пока пустая категория", [])
+
+    assert str(category) == "Аксессуары, количество продуктов: 0 шт."
+
+
 def test_counters_start_at_zero() -> None:
     """Проверяет начальные значения счетчиков категорий и товаров."""
     assert Category.category_count == 0
@@ -99,6 +111,7 @@ def test_add_product_adds_product_and_updates_counter(category: Category) -> Non
 
     assert getattr(category, "_Category__products")[-1] is product
     assert category.products.endswith("55\" QLED 4K, 123000.0 руб. Остаток: 7 шт.\n")
+    assert str(category) == "Смартфоны, количество продуктов: 20 шт."
     assert category.product_count == 3
     assert Category.product_count == 3
 

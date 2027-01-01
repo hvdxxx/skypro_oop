@@ -27,6 +27,25 @@ def test_product_attributes_are_independent() -> None:
     assert second.quantity == 14
 
 
+def test_product_str(product: Product) -> None:
+    """Проверяет строковое представление товара."""
+    assert str(product) == "Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт."
+
+    product.price = 170000.0
+
+    assert str(product) == "Samsung Galaxy S23 Ultra, 170000.0 руб. Остаток: 5 шт."
+
+
+def test_product_add() -> None:
+    """Проверяет, что сложение товаров возвращает общую стоимость товаров на складе."""
+    first = Product("Чехол", "Силиконовый чехол", 100.0, 10)
+    second = Product("Пленка", "Защитная пленка", 200.0, 2)
+
+    assert first + second == 1400.0
+    assert second + first == 1400.0
+    assert first + first == 2000.0
+
+
 def test_price_is_private(product: Product) -> None:
     """Проверяет, что цена хранится в приватном атрибуте и доступна через геттер."""
     assert product.price == 180000.0

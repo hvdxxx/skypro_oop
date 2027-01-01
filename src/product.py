@@ -25,6 +25,21 @@ class Product:
         self.__price = price
         self.quantity = quantity
 
+    def __str__(self) -> str:
+        """Возвращает строковое представление товара."""
+        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+
+    def __add__(self, other: "Product") -> float:
+        """Возвращает полную стоимость товаров на складе.
+
+        Args:
+            other: Второй товар для сложения.
+
+        Returns:
+            Сумма произведений цены на количество для обоих товаров.
+        """
+        return self.price * self.quantity + other.price * other.quantity
+
     @classmethod
     def new_product(cls, product_data: dict[str, Any]) -> "Product":
         """Создает товар из словаря с его характеристиками.

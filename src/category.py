@@ -38,7 +38,9 @@ class Category:
     @property
     def products(self) -> str:
         """Возвращает строку со всеми товарами категории."""
-        return "".join(
-            f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт.\n"
-            for product in self.__products
-        )
+        return "".join(f"{product}\n" for product in self.__products)
+
+    def __str__(self) -> str:
+        """Возвращает название категории и общее количество товаров на складе."""
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
