@@ -46,9 +46,25 @@ def test_category_init(category: Category, product1: Product, product2: Product)
     assert category.description == (
         "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни"
     )
-    assert category.products == [product1, product2]
-    assert len(category.products) == 2
-    assert all(isinstance(product, Product) for product in category.products)
+    assert category.products == (
+        "Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт.\n"
+        "Iphone 15, 210000.0 руб. Остаток: 8 шт.\n"
+    )
+    assert isinstance(category.products, str)
+    assert getattr(category, "_Category__products") == [product1, product2]
+    assert not hasattr(category, "__products")
+
+
+def test_category_str(category: Category) -> None:
+    """Проверяет строковое представление категории с общим количеством товаров."""
+    assert str(category) == "Смартфоны, количество продуктов: 13 шт."
+
+
+def test_category_str_empty() -> None:
+    """Проверяет строковое представление пустой категории."""
+    category = Category("Аксессуары", "Пока пустая категория", [])
+
+    assert str(category) == "Аксессуары, количество продуктов: 0 шт."
 
 
 def test_counters_start_at_zero() -> None:
@@ -82,6 +98,31 @@ def test_category_with_empty_products() -> None:
     """Проверяет категорию без товаров: категория считается, товары нет."""
     category = Category("Аксессуары", "Пока пустая категория", [])
 
-    assert category.products == []
+    assert category.products == ""
     assert Category.category_count == 1
     assert Category.product_count == 0
+
+
+def test_add_product_adds_product_and_updates_counter(category: Category) -> None:
+    """Проверяет добавление товара и увеличение счетчика продуктов на 1."""
+    product = Product("55\" QLED 4K", "Фоновая подсветка", 123000.0, 7)
+
+    category.add_product(product)
+
+    assert getattr(category, "_Category__products")[-1] is product
+    assert category.products.endswith("55\" QLED 4K, 123000.0 руб. Остаток: 7 шт.\n")
+    assert str(category) == "Смартфоны, количество продуктов: 20 шт."
+    assert category.product_count == 3
+    assert Category.product_count == 3
+
+
+def test_add_product_to_empty_category() -> None:
+    """Проверяет добавление товара в категорию без товаров."""
+    category = Category("Аксессуары", "Полезные мелочи", [])
+    product = Product("Чехол", "Силиконовый чехол", 1500.0, 10)
+
+    category.add_product(product)
+
+    assert category.products == "Чехол, 1500.0 руб. Остаток: 10 шт.\n"
+    assert category.product_count == 1
+    assert Category.product_count == 1

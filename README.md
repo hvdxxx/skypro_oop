@@ -20,6 +20,12 @@ poetry install --with test,lint
 
 Модуль `src/product.py` содержит класс `Product` с атрибутами `name`, `description`, `price` и `quantity`.
 
+Цена хранится в приватном атрибуте `__price`. Геттер `price` возвращает текущую цену, а сеттер принимает только положительные значения. При попытке установить нулевую или отрицательную цену выводится сообщение `Цена не должна быть нулевая или отрицательная`, а прежняя цена сохраняется.
+
+Класс-метод `Product.new_product(product_data)` создает товар из словаря с ключами `name`, `description`, `price` и `quantity`.
+
+Метод `__str__` возвращает строку вида `Название продукта, X руб. Остаток: X шт.` Метод `__add__` складывает два товара и возвращает полную стоимость всех единиц на складе: сумма произведений цены на количество для каждого товара.
+
 ```python
 from src.product import Product
 
@@ -29,11 +35,30 @@ print(product.name)
 print(product.description)
 print(product.price)
 print(product.quantity)
+
+product.price = 200000.0
+print(product.price)
+
+new_product = Product.new_product(
+    {
+        "name": "Samsung Galaxy S23 Ultra",
+        "description": "256GB, Серый цвет, 200MP камера",
+        "price": 180000.0,
+        "quantity": 5,
+    }
+)
+print(new_product.name)
 ```
 
 ## Модуль category
 
-Модуль `src/category.py` содержит класс `Category` с атрибутами `name`, `description` и `products`. Класс ведет общие счетчики `category_count` и `product_count`: при создании категории первый увеличивается на 1, а второй на количество товаров в ее списке.
+Модуль `src/category.py` содержит класс `Category` с атрибутами `name`, `description` и приватным списком товаров `__products`.
+
+Метод `add_product(product)` добавляет товар в приватный список и увеличивает счетчик продуктов на 1. Геттер `products` возвращает строку со всеми товарами категории: каждый товар преобразуется через `Product.__str__` и занимает отдельную строку.
+
+Метод `__str__` категории возвращает строку вида `Название категории, количество продуктов: X шт.` Количество продуктов считается как сумма `quantity` всех товаров в приватном списке категории.
+
+Класс ведет общие счетчики `category_count` и `product_count`: при создании категории первый увеличивается на 1, а второй на количество товаров в ее списке. Каждый вызов `add_product` также увеличивает `product_count` на 1.
 
 ```python
 from src.category import Category
@@ -42,8 +67,14 @@ from src.product import Product
 phone = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
 smartphones = Category("Смартфоны", "Мобильные телефоны", [phone])
 
+print(smartphones.products)
 print(Category.category_count)  # 1
 print(Category.product_count)  # 1
+
+tv = Product("55\" QLED 4K", "Фоновая подсветка", 123000.0, 7)
+smartphones.add_product(tv)
+print(smartphones.products)
+print(Category.product_count)  # 2
 ```
 
 ## Модуль catalog
@@ -56,12 +87,24 @@ from src.catalog import load_categories_from_json
 categories = load_categories_from_json("data/products.json")
 ```
 
-## Демонстрационный сценарий
+## Демонстрационные сценарии
 
-Сценарий из задания находится в файле `14.1_main.py`. Запуск:
+Сценарий из задания 14.1 находится в файле `14.1_main.py`:
 
 ```
 poetry run python 14.1_main.py
+```
+
+Сценарий из задания 14.2 находится в файле `14.2_main.py`:
+
+```
+poetry run python 14.2_main.py
+```
+
+Сценарий из задания 15.1 находится в файле `15.1_main.py`:
+
+```
+poetry run python 15.1_main.py
 ```
 
 ## Данные
@@ -89,7 +132,7 @@ HTML-отчет о покрытии сохраняется в каталоге `
 Проверка кода линтерами и типами:
 
 ```
-poetry run flake8 src tests 14.1_main.py
-poetry run isort --check-only src tests 14.1_main.py
+poetry run flake8 src tests 14.1_main.py 14.2_main.py 15.1_main.py
+poetry run isort --check-only src tests 14.1_main.py 14.2_main.py 15.1_main.py
 poetry run mypy src tests
 ```
