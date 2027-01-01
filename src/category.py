@@ -8,7 +8,7 @@ class Category:
 
     name: str
     description: str
-    products: list[Product]
+    __products: list[Product]
     category_count: int = 0
     product_count: int = 0
 
@@ -22,6 +22,23 @@ class Category:
         """
         self.name = name
         self.description = description
-        self.products = products
+        self.__products = products
         Category.category_count += 1
         Category.product_count += len(products)
+
+    def add_product(self, product: Product) -> None:
+        """Добавляет товар в категорию и увеличивает счетчик продуктов.
+
+        Args:
+            product: Товар для добавления в категорию.
+        """
+        self.__products.append(product)
+        Category.product_count += 1
+
+    @property
+    def products(self) -> str:
+        """Возвращает строку со всеми товарами категории."""
+        return "".join(
+            f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт.\n"
+            for product in self.__products
+        )

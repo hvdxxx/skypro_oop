@@ -1,12 +1,14 @@
 """Класс товара для учебного интернет-магазина."""
 
+from typing import Any
+
 
 class Product:
     """Описывает товар: название, описание, цену и количество на складе."""
 
     name: str
     description: str
-    price: float
+    __price: float
     quantity: int
 
     def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
@@ -20,5 +22,42 @@ class Product:
         """
         self.name = name
         self.description = description
-        self.price = price
+        self.__price = price
         self.quantity = quantity
+
+    @classmethod
+    def new_product(cls, product_data: dict[str, Any]) -> "Product":
+        """Создает товар из словаря с его характеристиками.
+
+        Args:
+            product_data: Словарь с ключами name, description, price и quantity.
+
+        Returns:
+            Новый экземпляр класса Product.
+        """
+        return cls(
+            name=str(product_data["name"]),
+            description=str(product_data["description"]),
+            price=float(product_data["price"]),
+            quantity=int(product_data["quantity"]),
+        )
+
+    @property
+    def price(self) -> float:
+        """Возвращает текущую цену товара."""
+        return self.__price
+
+    @price.setter
+    def price(self, new_price: float) -> None:
+        """Устанавливает положительную цену товара.
+
+        Если новая цена равна нулю или отрицательная, выводит сообщение
+        и оставляет прежнее значение цены.
+
+        Args:
+            new_price: Новое значение цены товара.
+        """
+        if new_price > 0:
+            self.__price = new_price
+        else:
+            print("Цена не должна быть нулевая или отрицательная")
