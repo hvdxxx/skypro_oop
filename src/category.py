@@ -30,8 +30,13 @@ class Category:
         """Добавляет товар в категорию и увеличивает счетчик продуктов.
 
         Args:
-            product: Товар для добавления в категорию.
+            product: Товар или его наследник для добавления в категорию.
+
+        Raises:
+            TypeError: Если передан объект, не являющийся товаром или его наследником.
         """
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только товары и их наследников")
         self.__products.append(product)
         Category.product_count += 1
 

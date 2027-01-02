@@ -1,9 +1,10 @@
 from collections.abc import Generator
+from typing import Any
 
 import pytest
 
 from src.category import Category
-from src.product import Product
+from src.product import LawnGrass, Product, Smartphone
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +29,27 @@ def product1() -> Product:
 def product2() -> Product:
     """Возвращает второй товар для тестовой категории."""
     return Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
+
+
+@pytest.fixture
+def smartphone() -> Smartphone:
+    """Возвращает смартфон для тестов категории."""
+    return Smartphone(
+        "Samsung Galaxy S23 Ultra",
+        "256GB, Серый цвет, 200MP камера",
+        180000.0,
+        5,
+        95.5,
+        "S23 Ultra",
+        256,
+        "Серый",
+    )
+
+
+@pytest.fixture
+def lawn_grass() -> LawnGrass:
+    """Возвращает газонную траву для тестов категории."""
+    return LawnGrass("Газонная трава", "Элитная трава для газона", 500.0, 20, "Россия", "7 дней", "Зеленый")
 
 
 @pytest.fixture
@@ -126,3 +148,37 @@ def test_add_product_to_empty_category() -> None:
     assert category.products == "Чехол, 1500.0 руб. Остаток: 10 шт.\n"
     assert category.product_count == 1
     assert Category.product_count == 1
+
+
+def test_category_accepts_product_subclasses(smartphone: Smartphone, lawn_grass: LawnGrass) -> None:
+    """Проверяет, что категория принимает наследников Product в начальном списке."""
+    category = Category("Товары", "Смартфоны и газонная трава", [smartphone, lawn_grass])
+
+    assert category.products == (
+        "Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт.\n"
+        "Газонная трава, 500.0 руб. Остаток: 20 шт.\n"
+    )
+    assert str(category) == "Товары, количество продуктов: 25 шт."
+    assert Category.category_count == 1
+    assert Category.product_count == 2
+
+
+def test_add_product_accepts_product_subclass(category: Category, smartphone: Smartphone) -> None:
+    """Проверяет добавление наследника Product в категорию."""
+    category.add_product(smartphone)
+
+    assert getattr(category, "_Category__products")[-1] is smartphone
+    assert category.products.endswith("Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт.\n")
+    assert str(category) == "Смартфоны, количество продуктов: 18 шт."
+    assert Category.product_count == 3
+
+
+@pytest.mark.parametrize("bad_product", ["Not a product", 123, None, object()])
+def test_add_product_rejects_non_product(category: Category, bad_product: Any) -> None:
+    """Проверяет, что в категорию нельзя добавить объект, не являющийся товаром."""
+    with pytest.raises(TypeError, match="только товары и их наследников"):
+        category.add_product(bad_product)
+
+    assert len(getattr(category, "_Category__products")) == 2
+    assert category.product_count == 2
+    assert Category.product_count == 2

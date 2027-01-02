@@ -32,12 +32,19 @@ class Product:
     def __add__(self, other: "Product") -> float:
         """Возвращает полную стоимость товаров на складе.
 
+        Складывать можно только товары одного класса.
+
         Args:
             other: Второй товар для сложения.
 
         Returns:
             Сумма произведений цены на количество для обоих товаров.
+
+        Raises:
+            TypeError: Если товары относятся к разным классам.
         """
+        if type(self) is not type(other):
+            raise TypeError("Складывать можно только товары одного класса")
         return self.price * self.quantity + other.price * other.quantity
 
     @classmethod
@@ -76,3 +83,75 @@ class Product:
             self.__price = new_price
         else:
             print("Цена не должна быть нулевая или отрицательная")
+
+
+class Smartphone(Product):
+    """Описывает смартфон с дополнительными характеристиками."""
+
+    efficiency: float
+    model: str
+    memory: int
+    color: str
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
+    ) -> None:
+        """Инициализирует смартфон характеристиками товара и своими полями.
+
+        Args:
+            name: Название смартфона.
+            description: Описание смартфона.
+            price: Цена смартфона.
+            quantity: Количество смартфонов в наличии.
+            efficiency: Производительность смартфона.
+            model: Модель смартфона.
+            memory: Объем встроенной памяти.
+            color: Цвет смартфона.
+        """
+        super().__init__(name, description, price, quantity)
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+
+class LawnGrass(Product):
+    """Описывает газонную траву с дополнительными характеристиками."""
+
+    country: str
+    germination_period: str
+    color: str
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: str,
+        color: str,
+    ) -> None:
+        """Инициализирует газонную траву характеристиками товара и своими полями.
+
+        Args:
+            name: Название газонной травы.
+            description: Описание газонной травы.
+            price: Цена газонной травы.
+            quantity: Количество газонной травы в наличии.
+            country: Страна-производитель.
+            germination_period: Срок прорастания.
+            color: Цвет газонной травы.
+        """
+        super().__init__(name, description, price, quantity)
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
