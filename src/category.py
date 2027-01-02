@@ -8,7 +8,7 @@ class Category:
 
     name: str
     description: str
-    products: list[Product]
+    __products: list[Product]
     category_count: int = 0
     product_count: int = 0
 
@@ -22,6 +22,30 @@ class Category:
         """
         self.name = name
         self.description = description
-        self.products = products
+        self.__products = products
         Category.category_count += 1
         Category.product_count += len(products)
+
+    def add_product(self, product: Product) -> None:
+        """Добавляет товар в категорию и увеличивает счетчик продуктов.
+
+        Args:
+            product: Товар или его наследник для добавления в категорию.
+
+        Raises:
+            TypeError: Если передан объект, не являющийся товаром или его наследником.
+        """
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только товары и их наследников")
+        self.__products.append(product)
+        Category.product_count += 1
+
+    @property
+    def products(self) -> str:
+        """Возвращает строку со всеми товарами категории."""
+        return "".join(f"{product}\n" for product in self.__products)
+
+    def __str__(self) -> str:
+        """Возвращает название категории и общее количество товаров на складе."""
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
